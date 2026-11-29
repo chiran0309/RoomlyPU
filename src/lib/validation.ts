@@ -30,3 +30,8 @@ export function fieldErrors(error: z.ZodError) {
   }
   return out;
 }
+
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().max(254, "Email is too long.").email("Please enter a valid email address."),
+  password: z.string().min(1, "Password is required.").max(72, "Password is too long."),
+});
