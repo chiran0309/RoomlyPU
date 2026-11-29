@@ -9,6 +9,7 @@ datasource db {
 
 enum Role {
   USER
+  TEACHER
   ADMIN
 }
 
@@ -23,6 +24,17 @@ enum BookingStatus {
   APPROVED
   REJECTED
   CANCELLED
+}
+
+enum BookingType {
+  CLASS
+  SEMINAR
+  EXAM
+}
+
+enum ClassMode {
+  THEORY
+  LAB
 }
 
 model User {
@@ -57,6 +69,8 @@ model Booking {
   startTime DateTime
   endTime   DateTime
   purpose   String
+  type      BookingType   @default(CLASS)
+  classMode ClassMode?
   status    BookingStatus @default(PENDING)
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
@@ -65,6 +79,7 @@ model Booking {
 
   @@index([roomId, startTime, endTime])
   @@index([userId])
+  @@index([status, type])
 }
 
 model AuditLog {
