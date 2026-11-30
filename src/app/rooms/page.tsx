@@ -121,14 +121,14 @@ export default function RoomsPage() {
               <p className="text-sm text-slate-600">{r.building}, floor {r.floor}</p>
               <p className="mt-2 text-sm">{r.description}</p>
               <p className="mt-2 flex-1 text-xs text-slate-500">{r.amenities.join(" · ")}</p>
-              <Link href="/book" className="mt-4 text-sm font-semibold text-indigo-600 hover:underline">
-                              <Link href={`/rooms/${r.id}`} className="mt-4 text-sm font-semibold text-slate-700 hover:underline">
-                View schedule
-              </Link>
-              <Link href="/book" className="mt-4 text-sm font-semibold text-indigo-600 hover:underline">
-                Request a booking
-              </Link>Request a booking
-              </Link>
+              <div className="mt-4 flex flex-wrap items-center gap-4">
+                <Link href={`/rooms/${r.id}`} className="text-sm font-semibold text-slate-700 hover:underline">
+                  View schedule
+                </Link>
+                <Link href="/book" className="text-sm font-semibold text-indigo-600 hover:underline">
+                  Request a booking
+                </Link>
+              </div>
             </div>
           ))}
         </div>
