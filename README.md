@@ -12,7 +12,7 @@ Built by Team QuizMagic for Web Fusion 2026.
 | Admin | admin@roomlypu.test | Admin@12345 |
 | Teacher | teacher@roomlypu.test | Teacher@12345 |
 | Student | ayesha@roomlypu.test | Student@12345 |
-| Student (club) | cyberclub@roomlypu.test | Student@12345 |
+
 
 ## Features
 
