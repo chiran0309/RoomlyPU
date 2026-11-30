@@ -22,6 +22,8 @@ Built by Team QuizMagic for Web Fusion 2026.
 - View and cancel your own bookings
 - Teachers and admins approve or reject requests
 - Teachers and admins schedule exams
+- View a room's schedule
+- Admins add, edit and deactivate rooms (booking history is kept)
 - Security Center that runs live attack tests
 
 ## Security
@@ -31,6 +33,9 @@ Built by Team QuizMagic for Web Fusion 2026.
 - Role checks on the server for protected actions
 - Server-side input validation with Zod
 - Overlapping bookings blocked by the server and the database
+- Only admins can manage rooms
+- Login is limited after 5 failed attempts for an email (counter kept in each server's memory)
+- Security headers, including Content-Security-Policy and X-Frame-Options
 
 ## Tech stack
 
