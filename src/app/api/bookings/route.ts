@@ -118,3 +118,42 @@ export async function POST(request: Request) {
     return Response.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }
+export async function GET(request: Request) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+  const user = auth.user;
+
+  const status = new URL(request.url).searchParams.get("status");
+  const allowed = ["PENDING", "APPROVED", "REJECTED", "CANCELLED"] as const;
+  type Status = (typeof allowed)[number];
+  if (status && !allowed.includes(status as Status)) {
+    return Response.json(
+      { error: "Status must be PENDING, APPROVED, REJECTED or CANCELLED." },
+      { status: 400 }
+    );
+  }
+
+  try {
+    // Only the caller's OWN bookings, never anyone else's
+    const rows = await prisma.booking.findMany({
+      where: { userId: user.id, ...(status ? { status: status as Status } : {}) },
+      include: { room: { select: { id: true, name: true, type: true, building: true } } },
+      orderBy: { startTime: "desc" },
+    });
+
+    const now = new Date();
+    const bookings = rows.map((b) => ({
+      ...b,
+      // The server decides whether the cancel button should show
+      canCancel:
+        (b.status === "PENDING" || b.status === "APPROVED") &&
+        b.startTime > now &&
+        (b.type !== "EXAM" || isStaff(user.role)),
+    }));
+
+    return Response.json({ bookings });
+  } catch (error) {
+    console.error("List bookings failed:", error);
+    return Response.json({ error: "Something went wrong. Please try again." }, { status: 500 });
+  }
+}
