@@ -125,12 +125,20 @@ export default function AdminPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           {isAdmin && (
-            <Link
-              href="/admin/rooms"
-              className="flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Manage rooms
-            </Link>
+            <>
+              <Link
+                href="/admin/rooms"
+                className="flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Manage rooms
+              </Link>
+              <Link
+                href="/admin/users"
+                className="flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Manage users
+              </Link>
+            </>
           )}
           <Link href="/book" className="flex min-h-[44px] items-center rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700">
             Schedule exam
