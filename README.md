@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RoomlyPU: University Room Booking System
 
-## Getting Started
+Find and book classrooms, labs and seminar rooms at Presidency University.
+Built by Team QuizMagic for Web Fusion 2026.
 
-First, run the development server:
+**Live site:** https://roomly-pu.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Test logins (demo data only)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@roomlypu.test | Admin@12345 |
+| Teacher | teacher@roomlypu.test | Teacher@12345 |
+| Student | ayesha@roomlypu.test | Student@12345 |
+| Student (club) | cyberclub@roomlypu.test | Student@12345 |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Register, log in and log out
+- Search rooms by name and type, and see Free or Booked for a chosen time
+- Request class and seminar bookings
+- View and cancel your own bookings
+- Teachers and admins approve or reject requests
+- Teachers and admins schedule exams
+- Security Center that runs live attack tests
 
-## Learn More
+## Security
 
-To learn more about Next.js, take a look at the following resources:
+- Passwords hashed with bcrypt
+- Signed login token (JWT) in a secure cookie
+- Role checks on the server for protected actions
+- Server-side input validation with Zod
+- Overlapping bookings blocked by the server and the database
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Tech stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Next.js, TypeScript, Tailwind CSS, Prisma 7, PostgreSQL (Neon), Vercel
 
-## Deploy on Vercel
+## Run locally
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. `npm install`
+2. Create `.env` with `DATABASE_URL` and `JWT_SECRET` (a long random string)
+3. `npx prisma generate`
+4. `npx prisma migrate deploy`
+5. `npx prisma db seed` (warning: this deletes existing data)
+6. `npm run dev`
