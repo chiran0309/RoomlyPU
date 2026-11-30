@@ -32,6 +32,16 @@ function toDbRole(option: AccountRoleOption): DbRole {
   return "USER";
 }
 
+function createTempPassword(): string {
+  const num = Math.floor(100 + Math.random() * 900);
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz";
+  let suffix = "";
+  for (let i = 0; i < 3; i++) {
+    suffix += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return `PuRoom@${num}${suffix}`;
+}
+
 const ROLE_META: Record<AccountRoleOption, { label: string; badge: string }> = {
   STUDENT: { label: "Student", badge: "bg-indigo-50 text-indigo-800" },
   STUDENT_CLUB: { label: "Student Club", badge: "bg-purple-100 text-purple-800" },
@@ -54,6 +64,9 @@ export default function ManageUsersPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [editRoleOption, setEditRoleOption] = useState<AccountRoleOption>("STUDENT");
+  const [editPassword, setEditPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [copiedPassword, setCopiedPassword] = useState(false);
   const [editErrors, setEditErrors] = useState<Record<string, string>>({});
   const [savingEdit, setSavingEdit] = useState(false);
 
@@ -83,6 +96,9 @@ export default function ManageUsersPage() {
     setEditingId(user.id);
     setEditName(user.name);
     setEditRoleOption(detectAccountRole(user));
+    setEditPassword("");
+    setShowPassword(false);
+    setCopiedPassword(false);
     setEditErrors({});
     setMsg(null);
   }
@@ -99,6 +115,23 @@ export default function ManageUsersPage() {
     }
   }
 
+  function handleGeneratePassword() {
+    setEditPassword(createTempPassword());
+    setShowPassword(true);
+    setCopiedPassword(false);
+  }
+
+  async function handleCopyPassword() {
+    if (!editPassword) return;
+    try {
+      await navigator.clipboard.writeText(editPassword);
+      setCopiedPassword(true);
+      setTimeout(() => setCopiedPassword(false), 2000);
+    } catch {
+      setShowPassword(true);
+    }
+  }
+
   async function handleSaveEdit(e: React.FormEvent, userId: string) {
     e.preventDefault();
     setSavingEdit(true);
@@ -106,13 +139,18 @@ export default function ManageUsersPage() {
     setMsg(null);
 
     try {
+      const payload: { name: string; role: DbRole; password?: string } = {
+        name: editName,
+        role: toDbRole(editRoleOption),
+      };
+      if (editPassword.trim().length > 0) {
+        payload.password = editPassword;
+      }
+
       const res = await fetch(`/api/admin/users/${userId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: editName,
-          role: toDbRole(editRoleOption),
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -122,6 +160,8 @@ export default function ManageUsersPage() {
       }
 
       setEditingId(null);
+      setEditPassword("");
+      setShowPassword(false);
       setMsg({ ok: true, text: data.message ?? "User updated." });
       await load();
     } catch {
@@ -203,7 +243,7 @@ export default function ManageUsersPage() {
           </Link>
           <h1 className="mt-1 text-3xl font-bold">Manage users</h1>
           <p className="text-sm text-slate-600">
-            Update user names, change roles between Student, Student Club, Teacher, or Admin, and remove accounts.
+            Update user names, change roles between Student, Student Club, Teacher, or Admin, reset passwords, and remove accounts.
           </p>
         </div>
       </div>
@@ -374,6 +414,62 @@ export default function ManageUsersPage() {
                     </div>
                   </div>
 
+                  {/* Admin-only Password Reset */}
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-900">
+                          Reset Password (Admin Only)
+                        </label>
+                        <p className="text-xs text-slate-600">
+                          Leave blank to keep the user's current password. Existing passwords are encrypted and cannot be viewed.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleGeneratePassword}
+                        className="min-h-[34px] rounded-lg border border-indigo-300 bg-white px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-50"
+                      >
+                        Generate password
+                      </button>
+                    </div>
+
+                    <div className="mt-2.5 flex flex-wrap gap-2 sm:flex-nowrap">
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        value={editPassword}
+                        onChange={(e) => {
+                          setEditPassword(e.target.value);
+                          setCopiedPassword(false);
+                        }}
+                        placeholder="Enter new password (min 8 chars, letter + number)"
+                        autoComplete="new-password"
+                        className={input}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                      >
+                        {showPassword ? "Hide" : "Show"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!editPassword}
+                        onClick={handleCopyPassword}
+                        className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        {copiedPassword ? "Copied!" : "Copy"}
+                      </button>
+                    </div>
+
+                    {editErrors.password && (
+                      <p className="mt-1 text-xs font-medium text-red-700">
+                        {editErrors.password}
+                      </p>
+                    )}
+                  </div>
+
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="submit"
@@ -384,7 +480,11 @@ export default function ManageUsersPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setEditingId(null)}
+                      onClick={() => {
+                        setEditingId(null);
+                        setEditPassword("");
+                        setShowPassword(false);
+                      }}
                       disabled={savingEdit}
                       className="min-h-[40px] rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                     >

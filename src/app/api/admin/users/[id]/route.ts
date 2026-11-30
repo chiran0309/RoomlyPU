@@ -1,3 +1,4 @@
+import bcrypt from "bcryptjs";
 import { requireAdmin } from "../../../../../lib/admin-auth";
 import { prisma } from "../../../../../lib/prisma";
 import { validateUserUpdate } from "../../../../../lib/user-validation";
@@ -28,7 +29,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     );
   }
 
-  const { name, role } = parsed.data;
+  const { name, role, password } = parsed.data;
 
   try {
     const target = await prisma.user.findUnique({
@@ -57,9 +58,19 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       }
     }
 
+    const updateData: {
+      name: string;
+      role: "USER" | "TEACHER" | "ADMIN";
+      passwordHash?: string;
+    } = { name, role };
+
+    if (password) {
+      updateData.passwordHash = await bcrypt.hash(password, 12);
+    }
+
     const updated = await prisma.user.update({
       where: { id },
-      data: { name, role },
+      data: updateData,
       select: {
         id: true,
         name: true,
@@ -73,10 +84,15 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     await writeAudit(
       auth.user.id,
       "USER_UPDATED",
-      `Updated ${updated.email}: name="${updated.name}", role=${updated.role}`
+      `Updated ${updated.email}: name="${updated.name}", role=${updated.role}${
+        password ? ", password reset by admin" : ""
+      }`
     );
 
-    return Response.json({ message: "User updated.", user: updated });
+    return Response.json({
+      message: password ? "User updated and password reset." : "User updated.",
+      user: updated,
+    });
   } catch (error) {
     console.error("Update user failed:", error);
     return Response.json({ error: "Unable to update user." }, { status: 500 });
