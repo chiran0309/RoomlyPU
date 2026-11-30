@@ -24,6 +24,7 @@ Built by Team QuizMagic for Web Fusion 2026.
 - Teachers and admins schedule exams
 - View a room's schedule
 - Admins add, edit and deactivate rooms (booking history is kept)
+- Admins can change user roles and remove users (never their own account, and never the last admin)
 - Security Center that runs live attack tests
 
 ## Security
