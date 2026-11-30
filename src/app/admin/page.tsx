@@ -41,21 +41,26 @@ export default function AdminPage() {
   const [denied, setDenied] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busyId, setBusyId] = useState("");
-
+  const [isAdmin, setIsAdmin] = useState(false);
   const load = useCallback(async () => {
     const views: Tab[] = ["pending", "upcoming", "history"];
-    const results = await Promise.all(views.map((v) => fetch(`/api/admin/bookings?view=${v}`)));
-    if (results.some((r) => r.status === 401)) {
+    const [pendingRes, upcomingRes, historyRes, roomsRes] = await Promise.all([
+      ...views.map((v) => fetch(`/api/admin/bookings?view=${v}`)),
+      fetch("/api/admin/rooms"),
+    ]);
+    const bookingResults = [pendingRes, upcomingRes, historyRes];
+    if (bookingResults.some((r) => r.status === 401)) {
       router.push("/login");
       return;
     }
-    if (results.some((r) => r.status === 403)) {
+    if (bookingResults.some((r) => r.status === 403)) {
       setDenied(true);
       return;
     }
-    const json = await Promise.all(results.map((r) => r.json()));
+    setIsAdmin(roomsRes.ok);
+    const json = await Promise.all(bookingResults.map((r) => r.json()));
     setData({ pending: json[0].bookings ?? [], upcoming: json[1].bookings ?? [], history: json[2].bookings ?? [] });
-  }, [router]);
+    }, [router]);
 
   useEffect(() => {
     load();
@@ -118,9 +123,19 @@ export default function AdminPage() {
           <h1 className="text-3xl font-bold">Admin dashboard</h1>
           <p className="text-sm text-slate-600">Review requests, schedule exams and see what is coming up.</p>
         </div>
-        <Link href="/book" className="flex min-h-[44px] items-center rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700">
-          Schedule exam
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          {isAdmin && (
+            <Link
+              href="/admin/rooms"
+              className="flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Manage rooms
+            </Link>
+          )}
+          <Link href="/book" className="flex min-h-[44px] items-center rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700">
+            Schedule exam
+          </Link>
+        </div>
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
